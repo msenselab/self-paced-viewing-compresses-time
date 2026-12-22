@@ -1,0 +1,10 @@
+condition,n_pics,previously_seen,repeat_displays,seen,correct
+active,9,False,7,False,True
+active,18,False,13,False,True
+active,12,True,6,False,False
+passive,12,True,9,False,True
+passive,9,True,4,False,True
+passive,18,True,9,True,False
+constant,9,True,1,True,True
+constant,18,False,0,True,True
+constant,12,False,1,False,True

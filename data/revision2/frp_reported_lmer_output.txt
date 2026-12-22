@@ -1,0 +1,40 @@
+
+===== occipital : n = 35862 , images = 369
+m0: amplitude ~ condition
+                 Estimate Std. Error  t value
+(Intercept)     3.1451521 0.37337666 8.423537
+conditionactive 0.2553462 0.06737637 3.789848
+m1: amplitude ~ condition + saccade amplitude
+                 Estimate Std. Error   t value
+(Intercept)     3.1943729 0.36327004  8.793384
+conditionactive 0.1099664 0.06634009  1.657615
+sacc_c          0.2367733 0.00654142 36.196004
+Data: s
+Models:
+m1n: y ~ sacc_c + (1 | subject) + (1 | image_id)
+m1: y ~ condition + sacc_c + (1 | subject) + (1 | image_id)
+    npar    AIC    BIC  logLik -2*log(L)  Chisq Df Pr(>Chisq)
+m1n    5 230506 230548 -115248    230496
+m1     6 230505 230556 -115247    230493 2.7468  1    0.09745 .
+---
+Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
+
+===== posterior_occipital : n = 35862 , images = 369
+m0: amplitude ~ condition
+                 Estimate Std. Error  t value
+(Intercept)     2.1219725 0.32216400 6.586622
+conditionactive 0.2027651 0.06606239 3.069297
+m1: amplitude ~ condition + saccade amplitude
+                  Estimate  Std. Error   t value
+(Intercept)     2.17126761 0.309177959  7.022711
+conditionactive 0.06071487 0.065131844  0.932184
+sacc_c          0.23494195 0.006458048 36.379717
+Data: s
+Models:
+m1n: y ~ sacc_c + (1 | subject) + (1 | image_id)
+m1: y ~ condition + sacc_c + (1 | subject) + (1 | image_id)
+    npar    AIC    BIC  logLik -2*log(L)  Chisq Df Pr(>Chisq)
+m1n    5 229657 229699 -114824    229647
+m1     6 229658 229709 -114823    229646 0.8688  1     0.3513
+
+--- stderr ---

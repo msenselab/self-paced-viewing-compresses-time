@@ -1,18 +1,22 @@
 # The Attentional Thief: Time Between Pictures Goes Missing in Self-Paced and Automatic Viewing
 
-Data and analysis code for:
+Chunyu Qu, Artyom Zinchenko, Siyi Chen, and Zhuanghua Shi · [Earlier preprint](https://doi.org/10.64898/2026.07.02.734699)
 
-> **The Attentional Thief: Time Between Pictures Goes Missing in Self-Paced and Automatic Viewing**
-> Chunyu Qu, Artyom Zinchenko, Siyi Chen, and Zhuanghua Shi
+## Current analysis (second revision)
 
-The repository keeps the name it was given at first submission. An earlier version of the
-manuscript is available as a preprint (https://doi.org/10.64898/2026.07.02.734699). Earlier
-versions called the three conditions Scrolling, Watching and Baseline, and those names remain in
-some scripts and tables (see [Conditions](#conditions)).
+Start with the [pooled analysis](code/revision2/behavior_pooled_analysis.py) and the
+[data dictionary](data/revision2/README.md). The main analysis uses **828 blocks from 23 participants**
+(276 matched sets of three). The [27 recovered blocks](data/behavioral_revision2/README.md) belong to
+an existing participant who restarted the experiment. They are already included in the pooled table;
+do not append them again. Earlier scripts use 801 blocks and are retained for comparison.
 
-## Abstract
-
-People often lose track of time with digital media, where novelty, reward, and social signals come together with item-by-item presentation. We asked whether that presentation alone makes an interval feel longer or shorter, and whether it matters that viewers set the pace. Twenty-three adults (10 female; age M = 27.0 years, SD = 4.1, range 22–36) completed three viewing conditions while we recorded gaze and brain activity. In self-paced viewing, they clicked to advance through pictures, each preceded by a brief fixation cross. In automatic viewing, pictures advanced on their own, with the timings of that viewer's own self-paced block in shuffled order. In single-picture viewing, one photograph stayed on screen for the same total time. After each block (about a minute), participants estimated its duration in seconds. They judged the self-paced and automatic sequences 10.9 s and 8.6 s shorter than the single picture. The shortfall was close to the roughly 10 s the sequences spent on fixation crosses, as if time between pictures counted for little. Self-paced sequences were judged 2.4 s shorter than automatic ones, but this difference depended on which condition preceded automatic viewing, so an effect of self-paced control is suggested, not established. During self-paced viewing, participants made more and larger eye movements, and brain activity over visual areas differed just before each photograph, consistent with preparing for the next picture. More visual events made an interval feel shorter, not longer. We propose that the time between items is underweighted in duration judgments, a hypothesis testable in interfaces with item-by-item presentation.
+Participants estimated the duration of a block of photographs, including the fixation intervals.
+Mean actual duration was 60.74 s. Estimates averaged 28.30 s for self-paced sequences, 30.68 s for
+automatic sequences and 39.24 s for a single photograph. Both sequences felt shorter than one
+photograph shown for the matched interval. The shortfalls (10.94 and 8.56 s) were close to the
+additional fixation time in the sequences (10.37 s). Fixation time was not varied independently.
+The smaller self-paced versus automatic difference (−2.38 s) depended on viewing order, so the
+study cannot isolate the effect of control over pacing.
 
 ## What is included
 
@@ -37,8 +41,8 @@ source list is included.
 | `passive` | Automatic | Watching | Different photographs advance on their own, with the picture and fixation durations of the participant's own Self-paced block in a different order |
 | `constant` | Single picture | Baseline | One photograph stays on screen for the matched block duration |
 
-A fixation cross of 0.7–1.0 s preceded every picture in the two sequence conditions. Each block
-held 9, 12 or 18 pictures. Four repetitions of the 3 × 3 design gave 36 blocks per participant.
+A fixation cross of 0.7–1.0 s preceded every picture in the two sequence conditions. Each sequence block
+held 9, 12 or 18 pictures. The matched Single picture block showed one photograph after an initial cross. Four repetitions of the 3 × 3 design gave 36 blocks per participant.
 Within a repetition, Self-paced viewing always came first.
 
 ## Participants
@@ -54,22 +58,43 @@ One participant (`sub-008`) restarted the session after three repetitions. The b
 holds only the nine blocks after the restart. The 27 blocks of the first recording were recovered
 from the task messages in the eye-tracker recording, and the extraction was checked against the
 nine blocks that exist in both formats. The current analyses use both recordings (828 blocks in
-total). Analyses that need four repetitions in
-one recording use the other 22 participants.
+total). Analyses requiring four uninterrupted repetitions use 22 participants.
+The interval-gaze analysis uses the first recording from each of the 23 participants (819 blocks).
 
 Participant identifiers are zero-padded strings (`001`); read them as text.
 
 ## Reproducing the results
 
+Run from the root of a fresh clone. The Python scripts were tested with Python 3.12. Use an
+isolated environment, then install the dependencies and run the main analysis:
+
 ```bash
-pip install -r requirements.txt
+python -m pip install -r requirements.txt
+python code/revision2/behavior_pooled_analysis.py
 ```
 
-The mixed models of the fixation-locked response also need R with `lme4`. Run every script from
-the repository root. Output goes to `output/`, which is created on first use.
+In `output/revision2/behavior_pooled/`, select `track = pooled` in `summary.csv`, `descriptive.csv`
+and `paired.csv`. For Table 1, use the `N23` contrasts in seconds and ratios. The other tracks for
+the participant who restarted use only the first recording (`original`) or only the restart (`prior`).
+The pooled input has 936 rows: 828 in the main analysis and 108 for exclusion checks only.
+
+### Independent check of the behavioral recovery
+
+Run these together, using an empty output directory. The first script starts from the original
+group table and recovered blocks rather than the pooled table. The second checks the counts and
+statistics and writes `verification.json`.
 
 ```bash
-python code/revision2/behavior_pooled_analysis.py      # duration, order, repetition, recognition
+python code/revision2_behavioral_recovery.py --output output/revision2/recovery
+python code/verify_revision2_behavioral_recovery.py --output output/revision2/recovery
+```
+
+### Other analyses and figures
+
+Run the pooled analysis before drawing the behavioral figures. The R command requires `lme4`;
+it is not needed to plot the stored model estimates. Outputs go to `output/`.
+
+```bash
 python code/revision2/figures_behavior.py              # Figure 2, Figures S3.1, S4.1–S4.3
 python code/revision2/eye_movement_tables.py           # Supplement S8 and S9
 python code/04_et_analysis.py                          # eye-movement measures by condition
@@ -77,7 +102,7 @@ python code/revision2/erp_checks.py                    # picture-locked ERP stat
 python code/03_frp_statistics.py                       # fixation-locked response, participant level
 Rscript code/revision2/frp_single_fixation_models.R    # fixation-locked response, single fixations
 python code/revision2/figures_supplement_eeg.py        # Figures S5.1, S6.1, S6.2
-python code/revision2/figure1_design.py                # Figure 1
+python code/revision2/figure1_design.py                # illustrative schematic, not the photographic Figure 1
 ```
 
 | Part of the manuscript | Script | Main inputs |
@@ -86,7 +111,7 @@ python code/revision2/figure1_design.py                # Figure 1
 | Time between pictures; Supplement S3 | same script (`credit`, `removed`) | same |
 | Viewing order, repetition; Supplement S4, Tables S4.1–S4.2 | same script (`paired.csv`, `coefficients.csv`, `lrt.csv`, `summary.csv`) | same |
 | Picture recognition; Supplement S7 | same script (`acc`) | same, and `recognition_probe_audit.csv` |
-| Figure 1 | `revision2/figure1_design.py` | `data/figure_assets/fig1_illustration_original_ai.png` |
+| Alternative schematic (not the manuscript artwork) | `revision2/figure1_design.py` | `data/figure_assets/fig1_illustration_original_ai.png` |
 | Figure 2, Figures S3.1, S4.1, S4.2, S4.3 | `revision2/figures_behavior.py` | output of the pooled analysis |
 | Eye movements by condition; Table S7.1 | `04_et_analysis.py` | `data/et_summaries/` |
 | Eye movements across repetitions; Supplement S8 | `revision2/eye_movement_tables.py` | `data/revision2/eye_movements_by_repetition.csv`, `eye_movement_slopes_by_repetition.csv` |
@@ -115,10 +140,16 @@ Notes on the scripts:
 - `anova.csv` comes from `pingouin`, whose Greenhouse–Geisser epsilon is approximate for the
   interaction of two three-level factors. The corrected values in the manuscript are those of
   `anova_gg.csv`.
-- Figures 1 and 2 and all supplementary figures regenerate exactly from this repository.
-  Figure 3 needs the EEG epoch files in `data/derivatives/sub-*/picture_onset-epo.fif`.
+- Figure 2 and the seven supplementary figures can be regenerated from public inputs. The design
+  script renders an earlier schematic with updated condition names, not the photographic Figure 1.
+  Figure 3 requires the participant EEG files in `data/derivatives/sub-*/picture_onset-epo.fif`.
+  Its dashed difference trace is reconstructed by adding the mean pre-onset difference to the
+  baseline-corrected trace. The window and cluster tests are supplied separately.
+- To distinguish checks from recomputations, `erp_checks.py` recomputes pre-onset and half-rise tests
+  and displays stored window and permutation results. The repetition slopes in S8 are stored summaries;
+  the S9 gaze contrasts are recomputed from interval-level data.
 
-`code/revision2/from_recordings/` holds the scripts that produced the stored tables from the raw
+[Source scripts](code/revision2/from_recordings/) document the original project layout. This folder holds the scripts that produced the stored tables from the raw
 eye-tracking files, the EEG epochs and the image statistics. They cannot run from this repository
 and are kept to document how those tables were derived.
 
@@ -232,8 +263,8 @@ time and differ slightly from the current ones; they use the earlier condition l
 3. **Re-referencing**: average of TP9 and TP10 (mastoids)
 4. **ICA**: ICLabel; eye (≥ 0.8) and artefact (≥ 0.9) components rejected
 5. **Epoching**: picture onset −200 to 1000 ms; fixation onset −200 to 800 ms
-6. **Epoch rejection**: AutoReject and a ±150 µV threshold
-7. **Baseline correction**: −200 to 0 ms
+6. **Epoch rejection**: AutoReject for picture epochs (150 µV peak-to-peak fallback); 150 µV peak-to-peak for fixation epochs
+7. **Baseline correction**: −200 to 0 ms; picture-locked tests also compare amplitudes without subtraction
 
 ## License
 
